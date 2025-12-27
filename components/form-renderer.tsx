@@ -30,7 +30,6 @@ export function FormRenderer({
 }: FormRendererProps) {
   const { schema, uiSchema } = formContent;
 
-  // Convert JSON Schema to Zod schema (cast to any for dynamic schema compatibility)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const zodSchema = z.fromJSONSchema(schema as any);
 

@@ -31,6 +31,7 @@ export const forms = pgTable('forms', {
   userId: integer('user_id').references(() => users.id),
   title: text('title').notNull(),
   description: text('description'),
+  formType: text('form_type'), // e.g., 'work_report', 'commissioning_protocol'
   publishedVersionId: uuid('published_version_id'), // FK added after formVersions defined
   isArchived: boolean('is_archived').default(false),
   createdAt: timestamp('created_at').defaultNow(),

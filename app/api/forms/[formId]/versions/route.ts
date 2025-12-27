@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { forms, formVersions, builderSchemas } from '@/lib/db/schema';
-import { eq, desc, and } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 
 interface RouteParams {
   params: Promise<{ formId: string }>;
@@ -22,16 +22,10 @@ export async function POST(request: Request, { params }: RouteParams) {
     }
 
     // Verify form exists
-    const [form] = await db
-      .select()
-      .from(forms)
-      .where(eq(forms.id, formId));
+    const [form] = await db.select().from(forms).where(eq(forms.id, formId));
 
     if (!form) {
-      return NextResponse.json(
-        { error: 'Form not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: 'Form not found' }, { status: 404 });
     }
 
     // Get the active builder schema

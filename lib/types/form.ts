@@ -1,3 +1,18 @@
+import type { FormType } from '@/lib/constants/form-types';
+
+// Form entity type
+export interface Form {
+  id: string;
+  userId: number | null;
+  title: string;
+  description: string | null;
+  formType: FormType | null;
+  publishedVersionId: string | null;
+  isArchived: boolean | null;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+}
+
 // JSON Schema types (subset we support)
 export interface JSONSchemaProperty {
   type: 'string' | 'number' | 'boolean' | 'array' | 'object';

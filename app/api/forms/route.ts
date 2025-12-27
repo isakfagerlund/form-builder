@@ -1,15 +1,23 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { forms, formVersions } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
+import { forms } from '@/lib/db/schema';
+import { eq, and } from 'drizzle-orm';
 
-// GET /api/forms - List all forms
-export async function GET() {
+// GET /api/forms - List all forms (optionally filter by formType)
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const formType = searchParams.get('formType');
+
+    const conditions = [eq(forms.isArchived, false)];
+    if (formType) {
+      conditions.push(eq(forms.formType, formType));
+    }
+
     const allForms = await db
       .select()
       .from(forms)
-      .where(eq(forms.isArchived, false));
+      .where(and(...conditions));
 
     return NextResponse.json(allForms);
   } catch (error) {
@@ -25,13 +33,10 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { title, description } = body;
+    const { title, description, formType } = body;
 
     if (!title) {
-      return NextResponse.json(
-        { error: 'Title is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Title is required' }, { status: 400 });
     }
 
     const [newForm] = await db
@@ -39,6 +44,7 @@ export async function POST(request: Request) {
       .values({
         title,
         description,
+        formType,
       })
       .returning();
 
